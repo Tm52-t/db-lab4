@@ -11,10 +11,12 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
         <a class="navbar-brand" href="{{ url_for('index') }}">Library System</a>
-        <div class="navbar-nav">
+        <div class="navbar-nav flex-wrap">
             <a class="nav-link" href="{{ url_for('index') }}">To-Do Home</a>
-            <a class="nav-link" href="{{ url_for('lab4_books') }}">Books & Search (F2.1 - F2.2)</a>
-            <a class="nav-link active" href="{{ url_for('lab4_reports') }}">Reports & Loans (F2.3 - F2.6)</a>
+            <a class="nav-link" href="{{ url_for('lab4_books') }}">Lab 4: Books</a>
+            <a class="nav-link active" href="{{ url_for('lab4_reports') }}">Lab 4: Reports</a>
+            <a class="nav-link text-info" href="{{ url_for('lab5_books') }}">Lab 5: Subqueries (F2.1 - F2.3)</a>
+            <a class="nav-link text-warning" href="{{ url_for('lab5_analytics') }}">Lab 5: Reviews &amp; Sets (F2.4 - F2.6)</a>
             <a class="nav-link text-danger" href="{{ url_for('logout') }}">Logout</a>
         </div>
     </div>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 5 - Subqueries &amp; Category Leaders (F2.1 - F2.3)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}">Library System</a>
+        <div class="navbar-nav flex-wrap">
+            <a class="nav-link" href="{{ url_for('index') }}">To-Do Home</a>
+            <a class="nav-link" href="{{ url_for('lab4_books') }}">Lab 4: Books</a>
+            <a class="nav-link" href="{{ url_for('lab4_reports') }}">Lab 4: Reports</a>
+            <a class="nav-link active text-info fw-semibold" href="{{ url_for('lab5_books') }}">Lab 5: Subqueries (F2.1 - F2.3)</a>
+            <a class="nav-link text-warning" href="{{ url_for('lab5_analytics') }}">Lab 5: Reviews &amp; Sets (F2.4 - F2.6)</a>
+            <a class="nav-link text-danger" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+
+    <!-- F2.1: Above the average (Scalar Subquery + Bonus book_details View) -->
+    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h3 class="mb-0">F2.1: Books Above Library Average Price</h3>
+        <span class="badge bg-primary fs-6">Library Avg: ${{ library_avg.avg_price or 0 }}</span>
+    </div>
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <span>Scalar Subquery (Most Expensive First)</span>
+            <span class="badge bg-light text-dark">Bonus View: book_details</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped mb-0">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Price ($)</th>
+                            <th>Library Avg Price ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in above_avg_books %}
+                        <tr>
+                            <td><strong>{{ book.title }}</strong></td>
+                            <td>{{ book.author_name }}</td>
+                            <td><span class="badge bg-info text-dark">{{ book.category_name }}</span></td>
+                            <td><strong class="text-success">${{ book.price }}</strong></td>
+                            <td>${{ book.avg_library_price }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No books found above the library average.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- F2.2: Never Borrowed (NOT EXISTS) -->
+    <h3 class="mb-3 border-bottom pb-2">F2.2: Never Borrowed (NOT EXISTS)</h3>
+    <div class="row mb-4 g-3">
+        <!-- (a) Books never borrowed -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-secondary text-white">
+                    (a) Books Never Borrowed (NOT EXISTS)
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Year</th>
+                                    <th>Price ($)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for book in never_borrowed_books %}
+                                <tr>
+                                    <td>{{ book.book_id }}</td>
+                                    <td>{{ book.title }}</td>
+                                    <td>{{ book.publish_year }}</td>
+                                    <td>${{ book.price }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">All books have been borrowed.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- (b) Members who never borrowed -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-danger text-white">
+                    (b) Members Who Never Borrowed (NOT EXISTS)
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Join Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for member in never_borrowed_members %}
+                                <tr>
+                                    <td>{{ member.member_id }}</td>
+                                    <td>{{ member.name }}</td>
+                                    <td>{{ member.email }}</td>
+                                    <td>{{ member.join_date }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">All members have borrowed at least one book.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- F2.3: Best of the Category (Correlated Subquery + Bonus book_details View) -->
+    <h3 class="mb-3 border-bottom pb-2">F2.3: Best of the Category (Correlated Subquery)</h3>
+    <div class="row g-3">
+        <!-- (a) Most expensive book per category -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <span>(a) Most Expensive Book per Category</span>
+                    <span class="badge bg-light text-dark">book_details</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Title</th>
+                                    <th>Author</th>
+                                    <th>Price ($)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in most_expensive_per_cat %}
+                                <tr>
+                                    <td><span class="badge bg-info text-dark">{{ row.category_name }}</span></td>
+                                    <td><strong>{{ row.title }}</strong></td>
+                                    <td>{{ row.author_name }}</td>
+                                    <td><strong>${{ row.price }}</strong></td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No books available.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- (b) Books costing more than their category average -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <span>(b) Books Above Own Category Average</span>
+                    <span class="badge bg-light text-dark">book_details</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Price ($)</th>
+                                    <th>Cat. Avg ($)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in above_cat_avg_books %}
+                                <tr>
+                                    <td><strong>{{ row.title }}</strong></td>
+                                    <td><span class="badge bg-info text-dark">{{ row.category_name }}</span></td>
+                                    <td class="text-success fw-bold">${{ row.price }}</td>
+                                    <td>${{ row.category_avg_price }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No books above their category average.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer class="text-center mt-4 mb-3 text-muted">
+    <small>Developed by: Taha Mohamed &amp; Noor Elhawary — CCE (Lab 5)</small>
+</footer>
+
+</body>
+</html>

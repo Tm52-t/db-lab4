@@ -1,12 +1,14 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <h2 class="mb-0">To-Do</h2>
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center flex-wrap gap-2">
         <span class="me-2 fw-bold">Hi, {{ session['name'] }}</span>
-        <a href="{{ url_for('lab4_books') }}" class="btn btn-primary btn-sm">Lab 4: Books & Search</a>
-        <a href="{{ url_for('lab4_reports') }}" class="btn btn-success btn-sm">Lab 4: Reports & Loans</a>
+        <a href="{{ url_for('lab4_books') }}" class="btn btn-outline-primary btn-sm">Lab 4: Books</a>
+        <a href="{{ url_for('lab4_reports') }}" class="btn btn-outline-success btn-sm">Lab 4: Reports</a>
+        <a href="{{ url_for('lab5_books') }}" class="btn btn-primary btn-sm">Lab 5: Subqueries</a>
+        <a href="{{ url_for('lab5_analytics') }}" class="btn btn-warning btn-sm">Lab 5: Reviews &amp; Sets</a>
         <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">Log out</a>
     </div>
 </div>

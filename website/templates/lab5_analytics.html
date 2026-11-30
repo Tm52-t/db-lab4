@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 5 - Active Members, Reviews &amp; Set Operations (F2.4 - F2.6)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}">Library System</a>
+        <div class="navbar-nav flex-wrap">
+            <a class="nav-link" href="{{ url_for('index') }}">To-Do Home</a>
+            <a class="nav-link" href="{{ url_for('lab4_books') }}">Lab 4: Books</a>
+            <a class="nav-link" href="{{ url_for('lab4_reports') }}">Lab 4: Reports</a>
+            <a class="nav-link text-info" href="{{ url_for('lab5_books') }}">Lab 5: Subqueries (F2.1 - F2.3)</a>
+            <a class="nav-link active text-warning fw-semibold" href="{{ url_for('lab5_analytics') }}">Lab 5: Reviews &amp; Sets (F2.4 - F2.6)</a>
+            <a class="nav-link text-danger" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+
+    <!-- F2.4: Active Members (Derived Table, EXISTS) -->
+    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h3 class="mb-0">F2.4: Active Members &amp; Borrowed Authors</h3>
+        <span class="badge bg-primary fs-6">Avg Loans / Member (incl. 0): {{ avg_loans_row.avg_loans_per_member or 0 }}</span>
+    </div>
+    <div class="row mb-4 g-3">
+        <!-- (a) Active members above average -->
+        <div class="col-md-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    (a) Members With More Loans Than Average (Derived Table)
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Email</th>
+                                    <th>Loans</th>
+                                    <th>Avg Loans</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for member in active_members %}
+                                <tr>
+                                    <td><strong>{{ member.name }}</strong></td>
+                                    <td>{{ member.email }}</td>
+                                    <td><span class="badge bg-success">{{ member.loan_count }}</span></td>
+                                    <td>{{ member.avg_loans_per_member }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No members above average.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- (b) Authors with at least one borrowed book (EXISTS) -->
+        <div class="col-md-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    (b) Authors With Borrowed Books (EXISTS)
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Author Name</th>
+                                    <th>Country</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for author in borrowed_authors %}
+                                <tr>
+                                    <td>{{ author.author_id }}</td>
+                                    <td><strong>{{ author.name }}</strong></td>
+                                    <td>{{ author.country }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No authors found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- F2.5: Reviews (LEFT JOIN, CASE, COALESCE, HAVING) -->
+    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h3 class="mb-0">F2.5: Book Reviews &amp; Ratings</h3>
+        <span class="badge bg-dark fs-6">Overall Avg Rating: {{ overall_rating.overall_avg or 0 }} / 5</span>
+    </div>
+    <div class="row mb-4 g-3">
+        <!-- (a) All books with review count, avg rating (COALESCE), and CASE label -->
+        <div class="col-md-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white">
+                    (a) All Books Rating Summary (LEFT JOIN, COALESCE, CASE)
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered table-striped mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Reviews</th>
+                                    <th>Avg Rating</th>
+                                    <th>Label</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in book_reviews %}
+                                <tr>
+                                    <td>{{ row.title }}</td>
+                                    <td>{{ row.review_count }}</td>
+                                    <td><strong>{{ row.avg_rating }}</strong></td>
+                                    <td>
+                                        {% if row.rating_label == 'Excellent' %}
+                                            <span class="badge bg-success">{{ row.rating_label }}</span>
+                                        {% elif row.rating_label == 'Good' %}
+                                            <span class="badge bg-primary">{{ row.rating_label }}</span>
+                                        {% elif row.rating_label == 'Fair' %}
+                                            <span class="badge bg-warning text-dark">{{ row.rating_label }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ row.rating_label }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- (b) Books above overall average rating (HAVING) -->
+        <div class="col-md-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-warning text-dark">
+                    (b) Books Rated Above Overall Average (HAVING)
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Reviews</th>
+                                    <th>Book Avg</th>
+                                    <th>Global Avg</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in top_rated_books %}
+                                <tr>
+                                    <td><strong>{{ row.title }}</strong></td>
+                                    <td>{{ row.review_count }}</td>
+                                    <td class="text-success fw-bold">{{ row.avg_rating }}</td>
+                                    <td>{{ row.overall_avg_rating }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No books above overall average rating.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- F2.6: Countries and People (UNION, INTERSECT, EXCEPT) -->
+    <h3 class="mb-3 border-bottom pb-2">F2.6: Countries &amp; People (Set Operators)</h3>
+    <div class="row mb-4 g-3">
+        <!-- (a) UNION -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-info text-dark">
+                    (a) All Countries (UNION)
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for row in all_countries %}
+                        <li class="list-group-item">{{ row.country }}</li>
+                        {% else %}
+                        <li class="list-group-item text-muted">None</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- (b) INTERSECT -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    (b) Author &amp; Publisher Countries (INTERSECT)
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for row in both_countries %}
+                        <li class="list-group-item">{{ row.country }}</li>
+                        {% else %}
+                        <li class="list-group-item text-muted">None</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- (c) EXCEPT -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-danger text-white">
+                    (c) Author Only, No Publisher (EXCEPT)
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for row in author_only_countries %}
+                        <li class="list-group-item">{{ row.country }}</li>
+                        {% else %}
+                        <li class="list-group-item text-muted">None</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- (d) Combined Authors & Members directory -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+            (d) Authors &amp; Members Directory — Sorted by Name (UNION)
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-striped mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for person in people_directory %}
+                        <tr>
+                            <td>{{ person.name }}</td>
+                            <td>
+                                {% if person.type == 'Author' %}
+                                    <span class="badge bg-primary">Author</span>
+                                {% else %}
+                                    <span class="badge bg-success">Member</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer class="text-center mt-4 mb-3 text-muted">
+    <small>Developed by: Taha Mohamed &amp; Noor Elhawary — CCE (Lab 5)</small>
+</footer>
+
+</body>
+</html>

@@ -54,3 +54,18 @@ INSERT INTO LOAN (book_id, member_id, loan_date, return_date) VALUES
 (5, 3, '2026-09-18', '2026-09-29'),
 (7, 4, '2026-10-02', '2026-10-09'),
 (8, 1, '2026-10-15', NULL);         -- Member 1 has 5 loans
+
+-- 7. Reviews (12 reviews across 6 books; Books 7, 8, 9, 10 have 0 reviews)
+INSERT INTO REVIEW (book_id, member_id, rating, review_date) VALUES
+(1, 1, 5, '2026-10-20'),
+(1, 2, 4, '2026-10-21'),
+(1, 3, 5, '2026-10-22'), -- Book 1: 3 reviews (diff ratings), avg 4.67 -> Excellent
+(2, 1, 5, '2026-10-23'),
+(2, 4, 5, '2026-10-24'), -- Book 2: 2 reviews, avg 5.00 -> Excellent
+(4, 1, 4, '2026-10-25'),
+(4, 2, 5, '2026-10-26'), -- Book 4: 2 reviews (diff ratings), avg 4.50 -> Excellent
+(5, 3, 4, '2026-10-27'),
+(5, 4, 3, '2026-10-28'), -- Book 5: 2 reviews (diff ratings), avg 3.50 -> Good
+(6, 1, 4, '2026-10-29'), -- Book 6: 1 review, avg 4.00 -> Good
+(3, 2, 2, '2026-10-30'),
+(3, 3, 3, '2026-10-31'); -- Book 3: 2 reviews (diff ratings), avg 2.50 -> Fair
